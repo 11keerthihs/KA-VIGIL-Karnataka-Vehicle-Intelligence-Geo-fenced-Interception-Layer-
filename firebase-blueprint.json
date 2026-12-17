@@ -1,0 +1,396 @@
+{
+  "entities": {
+    "VehicleRecord": {
+      "title": "VehicleRecord",
+      "description": "A Karnataka-registered vehicle reported missing or used in a crime, partitioned by RTO code with a unique partition and record ID.",
+      "type": "object",
+      "properties": {
+        "recordUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 48,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "plateNormalized": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 16,
+          "pattern": "^KA(0[1-9]|[1-6][0-9]|7[01])[A-Z]{1,3}[0-9]{1,4}$"
+        },
+        "plateFormatted": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 20,
+          "pattern": "^KA-(0[1-9]|[1-6][0-9]|7[01])-[A-Z]{1,3}-[0-9]{1,4}$"
+        },
+        "districtCode": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 8,
+          "pattern": "^KA-(0[1-9]|[1-6][0-9]|7[01])$"
+        },
+        "districtUid": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 16,
+          "pattern": "^KA-DST-(0[1-9]|[1-6][0-9]|7[01])$"
+        },
+        "districtName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "caseType": {
+          "type": "string",
+          "enum": ["MISSING", "CRIME_ESCAPED"]
+        },
+        "firNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "offenseSummary": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "vehicleModel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "vehicleColor": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "policeStation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["CRITICAL", "HIGH"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "SEIZED", "CLOSED"]
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "recordUid",
+        "plateNormalized",
+        "plateFormatted",
+        "districtCode",
+        "districtUid",
+        "districtName",
+        "caseType",
+        "firNumber",
+        "offenseSummary",
+        "vehicleModel",
+        "vehicleColor",
+        "policeStation",
+        "severity",
+        "status",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HqAlert": {
+      "title": "HqAlert",
+      "description": "Real-time Police Headquarters seizure dispatch alert triggered by a toll-gate or AI CCTV ANPR match.",
+      "type": "object",
+      "properties": {
+        "alertUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 48,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "vehicleRecordUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 48
+        },
+        "plateFormatted": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 20
+        },
+        "plateNormalized": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 16
+        },
+        "districtCode": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 8
+        },
+        "districtUid": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 16
+        },
+        "tollGateId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "tollGateName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "cameraSource": {
+          "type": "string",
+          "enum": ["TOLL_GANTRY_CCTV", "AI_CCTV_FEED", "CAMERA_UPLOAD", "MANUAL_DISPATCH"]
+        },
+        "caseType": {
+          "type": "string",
+          "enum": ["MISSING", "CRIME_ESCAPED"]
+        },
+        "firNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "seizureStatus": {
+          "type": "string",
+          "enum": ["DISPATCHED", "INTERCEPTED", "SEIZED"]
+        },
+        "officerNotes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "alertUid",
+        "vehicleRecordUid",
+        "plateFormatted",
+        "plateNormalized",
+        "districtCode",
+        "districtUid",
+        "tollGateId",
+        "tollGateName",
+        "cameraSource",
+        "caseType",
+        "firNumber",
+        "confidence",
+        "seizureStatus",
+        "officerNotes",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScanLog": {
+      "title": "ScanLog",
+      "description": "Immutable toll-gate ANPR scan and O(n log n) lookup audit record.",
+      "type": "object",
+      "properties": {
+        "scanUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 48
+        },
+        "plateFormatted": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "plateNormalized": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "districtCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12
+        },
+        "districtUid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "tollGateName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["TOLL_GANTRY_CCTV", "AI_CCTV_FEED", "CAMERA_UPLOAD", "MANUAL_DISPATCH"]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["SEIZE_VEHICLE", "NO_COMPLAINT_REGISTERED", "OUT_OF_JURISDICTION"]
+        },
+        "matchedRecordUid": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "comparisons": {
+          "type": "number"
+        },
+        "durationMs": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "scanUid",
+        "plateFormatted",
+        "plateNormalized",
+        "districtCode",
+        "districtUid",
+        "tollGateName",
+        "sourceType",
+        "verdict",
+        "matchedRecordUid",
+        "comparisons",
+        "durationMs",
+        "confidence",
+        "ownerId",
+        "createdAt"
+      ]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "Role-based authority profile separating Citizens (Vehicle Owners), Toll Police Officers, and Police HQ Admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["CITIZEN", "TOLL_POLICE", "HQ_ADMIN"]
+        },
+        "badgeNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "assignedTollGate": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "badgeNumber",
+        "assignedTollGate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Headquarters administrator allowlist.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/VehicleRecord" },
+      "description": "Karnataka crime and missing vehicle registry partitioned by RTO code."
+    },
+    "/hq_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/HqAlert" },
+      "description": "Real-time police headquarters seizure alerts dispatched from toll gates."
+    },
+    "/scan_logs/{scanId}": {
+      "schema": { "$ref": "#/entities/ScanLog" },
+      "description": "Audit log of every ANPR scan processed through the O(n log n) matcher."
+    },
+    "/user_roles/{userId}": {
+      "schema": { "$ref": "#/entities/UserRole" },
+      "description": "Authority & RBAC assignments for Citizens, Toll Police, and HQ Admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Headquarters administrator allowlist."
+    }
+  }
+}

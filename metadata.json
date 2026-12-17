@@ -1,0 +1,6 @@
+{
+  "name": "KA-ANPR Command",
+  "description": "Karnataka Police ANPR Toll-Gate Surveillance, O(n log n) District Plate Indexing, and Real-Time Crime & Missing Vehicle Seizure Dispatch",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

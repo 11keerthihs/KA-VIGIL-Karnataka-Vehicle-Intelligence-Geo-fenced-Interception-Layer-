@@ -1,0 +1,354 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isHqAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'hskeerthi11@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'HQ_ADMIN'
+        )
+      );
+    }
+
+    function isPoliceOrAdmin() {
+      return isVerifiedUser() && (
+        isHqAdmin() ||
+        (
+          exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role in ['TOLL_POLICE', 'HQ_ADMIN']
+        )
+      );
+    }
+
+    function isOwner(ownerId) {
+      return isVerifiedUser() && request.auth.uid == ownerId;
+    }
+
+    function isValidVehicle(data) {
+      return data.keys().hasAll([
+        'recordUid',
+        'plateNormalized',
+        'plateFormatted',
+        'districtCode',
+        'districtUid',
+        'districtName',
+        'caseType',
+        'firNumber',
+        'offenseSummary',
+        'vehicleModel',
+        'vehicleColor',
+        'policeStation',
+        'severity',
+        'status',
+        'ownerId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'recordUid',
+        'plateNormalized',
+        'plateFormatted',
+        'districtCode',
+        'districtUid',
+        'districtName',
+        'caseType',
+        'firNumber',
+        'offenseSummary',
+        'vehicleModel',
+        'vehicleColor',
+        'policeStation',
+        'severity',
+        'status',
+        'ownerId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.recordUid is string && data.recordUid.size() >= 6 && data.recordUid.size() <= 48 && data.recordUid.matches('^[A-Z0-9\\-]+$') &&
+      data.plateNormalized is string && data.plateNormalized.size() >= 7 && data.plateNormalized.size() <= 16 && data.plateNormalized.matches('^KA(0[1-9]|[1-6][0-9]|7[01])[A-Z]{1,3}[0-9]{1,4}$') &&
+      data.plateFormatted is string && data.plateFormatted.size() >= 9 && data.plateFormatted.size() <= 20 && data.plateFormatted.matches('^KA-(0[1-9]|[1-6][0-9]|7[01])-[A-Z]{1,3}-[0-9]{1,4}$') &&
+      data.districtCode is string && data.districtCode.size() >= 5 && data.districtCode.size() <= 8 && data.districtCode.matches('^KA-(0[1-9]|[1-6][0-9]|7[01])$') &&
+      data.districtUid is string && data.districtUid.size() >= 9 && data.districtUid.size() <= 16 && data.districtUid.matches('^KA-DST-(0[1-9]|[1-6][0-9]|7[01])$') &&
+      data.districtName is string && data.districtName.size() >= 2 && data.districtName.size() <= 64 &&
+      data.caseType in ['MISSING', 'CRIME_ESCAPED'] &&
+      data.firNumber is string && data.firNumber.size() >= 3 && data.firNumber.size() <= 40 &&
+      data.offenseSummary is string && data.offenseSummary.size() >= 3 && data.offenseSummary.size() <= 300 &&
+      data.vehicleModel is string && data.vehicleModel.size() >= 2 && data.vehicleModel.size() <= 80 &&
+      data.vehicleColor is string && data.vehicleColor.size() >= 2 && data.vehicleColor.size() <= 32 &&
+      data.policeStation is string && data.policeStation.size() >= 2 && data.policeStation.size() <= 80 &&
+      data.severity in ['CRITICAL', 'HIGH'] &&
+      data.status in ['ACTIVE', 'SEIZED', 'CLOSED'] &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidHqAlert(data) {
+      return data.keys().hasAll([
+        'alertUid',
+        'vehicleRecordUid',
+        'plateFormatted',
+        'plateNormalized',
+        'districtCode',
+        'districtUid',
+        'tollGateId',
+        'tollGateName',
+        'cameraSource',
+        'caseType',
+        'firNumber',
+        'confidence',
+        'seizureStatus',
+        'officerNotes',
+        'ownerId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'alertUid',
+        'vehicleRecordUid',
+        'plateFormatted',
+        'plateNormalized',
+        'districtCode',
+        'districtUid',
+        'tollGateId',
+        'tollGateName',
+        'cameraSource',
+        'caseType',
+        'firNumber',
+        'confidence',
+        'seizureStatus',
+        'officerNotes',
+        'ownerId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.alertUid is string && data.alertUid.size() >= 6 && data.alertUid.size() <= 48 && data.alertUid.matches('^[A-Z0-9\\-]+$') &&
+      data.vehicleRecordUid is string && data.vehicleRecordUid.size() >= 6 && data.vehicleRecordUid.size() <= 48 &&
+      data.plateFormatted is string && data.plateFormatted.size() >= 9 && data.plateFormatted.size() <= 20 &&
+      data.plateNormalized is string && data.plateNormalized.size() >= 7 && data.plateNormalized.size() <= 16 &&
+      data.districtCode is string && data.districtCode.size() >= 5 && data.districtCode.size() <= 8 &&
+      data.districtUid is string && data.districtUid.size() >= 9 && data.districtUid.size() <= 16 &&
+      data.tollGateId is string && data.tollGateId.size() >= 2 && data.tollGateId.size() <= 32 &&
+      data.tollGateName is string && data.tollGateName.size() >= 3 && data.tollGateName.size() <= 80 &&
+      data.cameraSource in ['TOLL_GANTRY_CCTV', 'AI_CCTV_FEED', 'CAMERA_UPLOAD', 'MANUAL_DISPATCH'] &&
+      data.caseType in ['MISSING', 'CRIME_ESCAPED'] &&
+      data.firNumber is string && data.firNumber.size() >= 3 && data.firNumber.size() <= 40 &&
+      (data.confidence is int || data.confidence is float) && data.confidence >= 0 && data.confidence <= 100 &&
+      data.seizureStatus in ['DISPATCHED', 'INTERCEPTED', 'SEIZED'] &&
+      data.officerNotes is string && data.officerNotes.size() <= 240 &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidScanLog(data) {
+      return data.keys().hasAll([
+        'scanUid',
+        'plateFormatted',
+        'plateNormalized',
+        'districtCode',
+        'districtUid',
+        'tollGateName',
+        'sourceType',
+        'verdict',
+        'matchedRecordUid',
+        'comparisons',
+        'durationMs',
+        'confidence',
+        'ownerId',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'scanUid',
+        'plateFormatted',
+        'plateNormalized',
+        'districtCode',
+        'districtUid',
+        'tollGateName',
+        'sourceType',
+        'verdict',
+        'matchedRecordUid',
+        'comparisons',
+        'durationMs',
+        'confidence',
+        'ownerId',
+        'createdAt'
+      ]) &&
+      data.scanUid is string && data.scanUid.size() >= 6 && data.scanUid.size() <= 48 &&
+      data.plateFormatted is string && data.plateFormatted.size() >= 4 && data.plateFormatted.size() <= 20 &&
+      data.plateNormalized is string && data.plateNormalized.size() >= 4 && data.plateNormalized.size() <= 16 &&
+      data.districtCode is string && data.districtCode.size() >= 2 && data.districtCode.size() <= 12 &&
+      data.districtUid is string && data.districtUid.size() >= 4 && data.districtUid.size() <= 20 &&
+      data.tollGateName is string && data.tollGateName.size() >= 2 && data.tollGateName.size() <= 80 &&
+      data.sourceType in ['TOLL_GANTRY_CCTV', 'AI_CCTV_FEED', 'CAMERA_UPLOAD', 'MANUAL_DISPATCH'] &&
+      data.verdict in ['SEIZE_VEHICLE', 'NO_COMPLAINT_REGISTERED', 'OUT_OF_JURISDICTION'] &&
+      data.matchedRecordUid is string && data.matchedRecordUid.size() <= 48 &&
+      (data.comparisons is int || data.comparisons is float) && data.comparisons >= 0 &&
+      (data.durationMs is int || data.durationMs is float) && data.durationMs >= 0 &&
+      (data.confidence is int || data.confidence is float) && data.confidence >= 0 && data.confidence <= 100 &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidUserRole(data) {
+      return data.keys().hasAll([
+        'uid',
+        'email',
+        'displayName',
+        'role',
+        'badgeNumber',
+        'assignedTollGate',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'email',
+        'displayName',
+        'role',
+        'badgeNumber',
+        'assignedTollGate',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 128 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.role in ['CITIZEN', 'TOLL_POLICE', 'HQ_ADMIN'] &&
+      data.badgeNumber is string && data.badgeNumber.size() <= 32 &&
+      data.assignedTollGate is string && data.assignedTollGate.size() <= 80 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /vehicles/{vehicleId} {
+      allow get: if isVerifiedUser() && isValidId(vehicleId) && (isOwner(existing().ownerId) || isPoliceOrAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isPoliceOrAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(vehicleId) &&
+        isValidVehicle(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().status == 'ACTIVE' &&
+        (isPoliceOrAdmin() || incoming().caseType == 'MISSING');
+      allow update: if isVerifiedUser() &&
+        isValidId(vehicleId) &&
+        isValidVehicle(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        existing().status != 'CLOSED' &&
+        (
+          isHqAdmin() ||
+          (
+            isPoliceOrAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'offenseSummary', 'updatedAt']) &&
+            incoming().status in ['ACTIVE', 'SEIZED', 'CLOSED']
+          ) ||
+          (
+            isOwner(existing().ownerId) &&
+            existing().caseType == 'MISSING' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'offenseSummary', 'updatedAt']) &&
+            incoming().status in ['ACTIVE', 'CLOSED']
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(vehicleId) && (isHqAdmin() || isOwner(existing().ownerId));
+    }
+
+    match /hq_alerts/{alertId} {
+      allow get: if isPoliceOrAdmin() && isValidId(alertId);
+      allow list: if isPoliceOrAdmin() && resource.data.seizureStatus in ['DISPATCHED', 'INTERCEPTED', 'SEIZED'];
+      allow create: if isPoliceOrAdmin() &&
+        isValidId(alertId) &&
+        isValidHqAlert(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().seizureStatus == 'DISPATCHED';
+      allow update: if isPoliceOrAdmin() &&
+        isValidId(alertId) &&
+        isValidHqAlert(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        existing().seizureStatus != 'SEIZED' &&
+        (
+          isHqAdmin() ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['seizureStatus', 'officerNotes', 'updatedAt']) &&
+            incoming().seizureStatus in ['DISPATCHED', 'INTERCEPTED']
+          )
+        );
+      allow delete: if isHqAdmin() && isValidId(alertId);
+    }
+
+    match /scan_logs/{scanId} {
+      allow get: if isVerifiedUser() && isValidId(scanId) && (isOwner(existing().ownerId) || isPoliceOrAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isHqAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(scanId) &&
+        isValidScanLog(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isHqAdmin() && isValidId(scanId);
+    }
+
+    match /user_roles/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isHqAdmin());
+      allow list: if isVerifiedUser() && (resource.data.uid == request.auth.uid || isHqAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserRole(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isHqAdmin() ||
+          (request.auth.uid == userId && incoming().uid == request.auth.uid && incoming().role == 'CITIZEN')
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserRole(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isHqAdmin() ||
+          (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if isHqAdmin() && isValidId(userId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isHqAdmin());
+      allow list: if isVerifiedUser() && isHqAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}
